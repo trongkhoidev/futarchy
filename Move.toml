@@ -1,0 +1,24 @@
+[package]
+name = "aptos_futarchy"
+version = "1.0.0"
+authors = []
+
+[addresses]
+futarchy_addr = "0x7f7c043cf75569a753122a89934b0ee835b2a24ad4dc5abd87219d5e20cd6090"
+switchboard = "0x4fc1809ffb3c5ada6b4e885d4dbdbeb70cbdd99cbc0c8485965d95c2eab90935"
+switchboard_adapter = "0x4fc1809ffb3c5ada6b4e885d4dbdbeb70cbdd99cbc0c8485965d95c2eab90935"
+amnis = "0xb8188ed9a1b56a11344aab853f708ead152484081c3b5ec081c38646500c42d7"
+
+[dev-addresses]
+
+[dependencies.AptosFramework]
+git = "https://github.com/aptos-labs/aptos-core.git"
+rev = "aptos-node-v1.20.1"
+subdir = "aptos-move/framework/aptos-framework"
+
+[dependencies.Switchboard]
+git = "https://github.com/switchboard-xyz/aptos.git"
+subdir = "on_demand"
+rev = "main"
+
+[dev-dependencies]

@@ -1,0 +1,68 @@
+[INFO] preparing module 0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217::faucet
+[INFO] generating verification conditions
+[INFO] 6 verification conditions
+[INFO] running solver
+[INFO] 2.74s build, 0.60s trafo, 0.03s gen, 1.20s verify, total 4.57s
+[0m[1m[38;5;9merror[0m[1m: abort not covered by any of the `aborts_if` clauses[0m
+    [0m[34m┌─[0m /Users/admin/Development/aptosDAO/sources/faucet.move:133:5
+    [0m[34m│[0m  
+[0m[34m 70[0m [0m[34m│[0m           let config = borrow_global<FaucetConfig>(@futarchy_addr);
+    [0m[34m│[0m                        [0m[34m-------------------------------------------[0m [0m[34mabort happened here with execution failure[0m
+    [0m[34m·[0m  
+[0m[34m133[0m [0m[34m│[0m [0m[31m╭[0m     [0m[31mspec claim {[0m
+[0m[34m134[0m [0m[34m│[0m [0m[31m│[0m [0m[31m        let addr = signer::address_of(account);[0m
+[0m[34m135[0m [0m[34m│[0m [0m[31m│[0m [0m[31m        let config = global<FaucetConfig>(@futarchy_addr);[0m
+[0m[34m136[0m [0m[34m│[0m [0m[31m│[0m [0m[31m        let tracker = global<UserTracker>(addr);[0m
+    [0m[34m·[0m [0m[31m│[0m
+[0m[34m146[0m [0m[34m│[0m [0m[31m│[0m [0m[31m        ensures tracker_after.total_claimed == (if (old(exists<UserTracker>(addr))) old(global<UserTracker>(addr).total_claimed) else 0) + config.amount_per_claim;[0m
+[0m[34m147[0m [0m[34m│[0m [0m[31m│[0m [0m[31m    }[0m
+    [0m[34m│[0m [0m[31m╰[0m[0m[31m─────^[0m
+    [0m[34m│[0m  
+    [0m[34m=[0m     at /Users/admin/Development/aptosDAO/sources/faucet.move:69: claim
+    [0m[34m=[0m     at /Users/admin/Development/aptosDAO/sources/faucet.move:134: claim (spec)
+    [0m[34m=[0m     at /Users/admin/Development/aptosDAO/sources/faucet.move:135: claim (spec)
+    [0m[34m=[0m     at /Users/admin/Development/aptosDAO/sources/faucet.move:136: claim (spec)
+    [0m[34m=[0m     at /Users/admin/Development/aptosDAO/sources/faucet.move:137: claim (spec)
+    [0m[34m=[0m     at /Users/admin/Development/aptosDAO/sources/faucet.move:69: claim
+    [0m[34m=[0m         account = signer{0x39b3}
+    [0m[34m=[0m     at /Users/admin/Development/aptosDAO/sources/faucet.move:70: claim
+    [0m[34m=[0m         ABORTED
+
+[0m[1m[38;5;9merror[0m[1m: abort not covered by any of the `aborts_if` clauses[0m
+    [0m[34m┌─[0m /Users/admin/Development/aptosDAO/sources/faucet.move:149:5
+    [0m[34m│[0m  
+[0m[34m126[0m [0m[34m│[0m           let config = borrow_global_mut<FaucetConfig>(admin_addr);
+    [0m[34m│[0m                        [0m[34m-------------------------------------------[0m [0m[34mabort happened here with execution failure[0m
+    [0m[34m·[0m  
+[0m[34m149[0m [0m[34m│[0m [0m[31m╭[0m     [0m[31mspec update_faucet_config {[0m
+[0m[34m150[0m [0m[34m│[0m [0m[31m│[0m [0m[31m        let admin_addr = signer::address_of(admin);[0m
+[0m[34m151[0m [0m[34m│[0m [0m[31m│[0m [0m[31m        aborts_if admin_addr != @futarchy_addr;[0m
+[0m[34m152[0m [0m[34m│[0m [0m[31m│[0m [0m[31m    }[0m
+    [0m[34m│[0m [0m[31m╰[0m[0m[31m─────^[0m
+    [0m[34m│[0m  
+    [0m[34m=[0m     at /Users/admin/Development/aptosDAO/sources/faucet.move:116: update_faucet_config
+    [0m[34m=[0m     at /Users/admin/Development/aptosDAO/sources/faucet.move:150: update_faucet_config (spec)
+    [0m[34m=[0m     at /Users/admin/Development/aptosDAO/sources/faucet.move:116: update_faucet_config
+    [0m[34m=[0m         admin =
+    [0m[34m=[0m           signer{0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217}
+    [0m[34m=[0m         new_amount = 18467
+    [0m[34m=[0m         new_cooldown = 6334
+    [0m[34m=[0m         new_max_cap = 26500
+    [0m[34m=[0m         new_paused = false
+    [0m[34m=[0m     at /Users/admin/Development/aptosDAO/sources/faucet.move:123: update_faucet_config
+    [0m[34m=[0m     at /Users/admin/.move/https___github_com_aptos-labs_aptos-core_git_aptos-node-v1.20.1/aptos-move/framework/aptos-framework/../aptos-stdlib/../move-stdlib/sources/signer.move:12: address_of
+    [0m[34m=[0m         s =
+    [0m[34m=[0m           signer{0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217}
+    [0m[34m=[0m     at /Users/admin/.move/https___github_com_aptos-labs_aptos-core_git_aptos-node-v1.20.1/aptos-move/framework/aptos-framework/../aptos-stdlib/../move-stdlib/sources/signer.move:13: address_of
+    [0m[34m=[0m         result =
+    [0m[34m=[0m           0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217
+    [0m[34m=[0m     at /Users/admin/.move/https___github_com_aptos-labs_aptos-core_git_aptos-node-v1.20.1/aptos-move/framework/aptos-framework/../aptos-stdlib/../move-stdlib/sources/signer.move:14: address_of
+    [0m[34m=[0m         admin_addr =
+    [0m[34m=[0m           0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217
+    [0m[34m=[0m     at /Users/admin/Development/aptosDAO/sources/faucet.move:124: update_faucet_config
+    [0m[34m=[0m     at /Users/admin/Development/aptosDAO/sources/faucet.move:126: update_faucet_config
+    [0m[34m=[0m         ABORTED
+
+{
+  "Error": "Move Prover failed: exiting with verification errors"
+}

@@ -1,0 +1,74 @@
+INCLUDING DEPENDENCY AptosFramework
+INCLUDING DEPENDENCY AptosStdlib
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Switchboard
+BUILDING aptos_futarchy
+[0m[1m[38;5;11mwarning[0m[1m: unused alias[0m
+  [0m[34m┌─[0m /Users/admin/Development/aptosDAO/sources/manager.move:2:14
+  [0m[34m│[0m
+[0m[34m2[0m [0m[34m│[0m     use std::[0m[33msigner[0m;
+  [0m[34m│[0m              [0m[33m^^^^^^[0m [0m[33mUnused 'use' of alias 'signer'. Consider removing it[0m
+
+[0m[1m[38;5;11mwarning[0m[1m: unused alias[0m
+  [0m[34m┌─[0m /Users/admin/Development/aptosDAO/sources/manager.move:4:26
+  [0m[34m│[0m
+[0m[34m4[0m [0m[34m│[0m     use aptos_framework::[0m[33mresource_account[0m;
+  [0m[34m│[0m                          [0m[33m^^^^^^^^^^^^^^^^[0m [0m[33mUnused 'use' of alias 'resource_account'. Consider removing it[0m
+
+[0m[1m[38;5;11mwarning[0m[1m: unused alias[0m
+  [0m[34m┌─[0m /Users/admin/Development/aptosDAO/sources/market.move:3:26
+  [0m[34m│[0m
+[0m[34m3[0m [0m[34m│[0m     use aptos_framework::[0m[33mfungible_asset[0m::{Self, Metadata};
+  [0m[34m│[0m                          [0m[33m^^^^^^^^^^^^^^[0m [0m[33mUnused 'use' of alias 'fungible_asset'. Consider removing it[0m
+
+[0m[1m[38;5;9merror[0m[1m: expected `u64` but found a value of type `u128`[0m
+   [0m[34m┌─[0m /Users/admin/Development/aptosDAO/sources/market.move:63:26
+   [0m[34m│[0m
+[0m[34m63[0m [0m[34m│[0m             yes_reserve: [0m[31minitial_x[0m,
+   [0m[34m│[0m                          [0m[31m^^^^^^^^^[0m
+
+[0m[1m[38;5;9merror[0m[1m: expected `u64` but found a value of type `u128`[0m
+   [0m[34m┌─[0m /Users/admin/Development/aptosDAO/sources/market.move:64:25
+   [0m[34m│[0m
+[0m[34m64[0m [0m[34m│[0m             no_reserve: [0m[31minitial_y[0m,
+   [0m[34m│[0m                         [0m[31m^^^^^^^^^[0m
+
+[0m[1m[38;5;9merror[0m[1m: expected `u64` but found a value of type `u128`[0m
+   [0m[34m┌─[0m /Users/admin/Development/aptosDAO/sources/market.move:66:30
+   [0m[34m│[0m
+[0m[34m66[0m [0m[34m│[0m             total_lp_shares: [0m[31minitial_x[0m,
+   [0m[34m│[0m                              [0m[31m^^^^^^^^^[0m
+
+[0m[1m[38;5;11mwarning[0m[1m: unused alias[0m
+  [0m[34m┌─[0m /Users/admin/Development/aptosDAO/tests/autocrat_tests.move:4:14
+  [0m[34m│[0m
+[0m[34m4[0m [0m[34m│[0m     use std::[0m[33mstring[0m;
+  [0m[34m│[0m              [0m[33m^^^^^^[0m [0m[33mUnused 'use' of alias 'string'. Consider removing it[0m
+
+[0m[1m[38;5;11mwarning[0m[1m: unused alias[0m
+  [0m[34m┌─[0m /Users/admin/Development/aptosDAO/tests/autocrat_tests.move:6:26
+  [0m[34m│[0m
+[0m[34m6[0m [0m[34m│[0m     use aptos_framework::[0m[33mobject[0m;
+  [0m[34m│[0m                          [0m[33m^^^^^^[0m [0m[33mUnused 'use' of alias 'object'. Consider removing it[0m
+
+[0m[1m[38;5;11mwarning[0m[1m: unused alias[0m
+  [0m[34m┌─[0m /Users/admin/Development/aptosDAO/tests/autocrat_tests.move:8:26
+  [0m[34m│[0m
+[0m[34m8[0m [0m[34m│[0m     use aptos_framework::[0m[33mfungible_asset[0m::{Self, Metadata};
+  [0m[34m│[0m                          [0m[33m^^^^^^^^^^^^^^[0m [0m[33mUnused 'use' of alias 'fungible_asset'. Consider removing it[0m
+
+[0m[1m[38;5;11mwarning[0m[1m: unused alias[0m
+  [0m[34m┌─[0m /Users/admin/Development/aptosDAO/tests/autocrat_tests.move:8:49
+  [0m[34m│[0m
+[0m[34m8[0m [0m[34m│[0m     use aptos_framework::fungible_asset::{Self, [0m[33mMetadata[0m};
+  [0m[34m│[0m                                                 [0m[33m^^^^^^^^[0m [0m[33mUnused 'use' of alias 'Metadata'. Consider removing it[0m
+
+[0m[1m[38;5;11mwarning[0m[1m: unused alias[0m
+  [0m[34m┌─[0m /Users/admin/Development/aptosDAO/tests/autocrat_tests.move:9:24
+  [0m[34m│[0m
+[0m[34m9[0m [0m[34m│[0m     use futarchy_addr::[0m[33mautocrat[0m;
+  [0m[34m│[0m                        [0m[33m^^^^^^^^[0m [0m[33mUnused 'use' of alias 'autocrat'. Consider removing it[0m
+
+{
+  "Error": "Unexpected error: Failed to run tests: exiting with context checking errors"
+}

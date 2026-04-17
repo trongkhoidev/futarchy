@@ -1,0 +1,16 @@
+{
+  "name": "Aptos Token Price (USD)",
+  "tasks": [
+    {
+      "value": "https://api.coinbase.com/v2/prices/APT-USD/spot"
+    },
+    {
+      "path": "$.data.amount"
+    },
+    {
+      "multiplier": 1000000000
+    }
+  ],
+  "min_responses": 1,
+  "max_stale_seconds": 60
+}

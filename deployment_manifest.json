@@ -1,0 +1,24 @@
+{
+  "testnet": {
+    "futarchy_addr": "0xa0f5a49bcb90a90862055de78fcd1f539b2aee01c6a9084d5dd8e96e98bbc5be",
+    "switchboard_aggregator_addr": "0x4fc1809ffb3c5ada6b4e885d4dbdbeb70cbdd99cbc0c8485965d95c2eab90935",
+    "usdc_metadata_addr": "0x43b5654ce673b37041a8901f914e8b17b356acc455a5b22d9daba20398645c8c",
+    "treasury_address": "0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217",
+    "arbitrators": [
+      "0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217"
+    ],
+    "min_trading_window_seconds": 3600,
+    "min_signal_threshold": 1000,
+    "dispute_window_seconds": 86400
+  },
+  "mainnet": {
+    "futarchy_addr": "TBD",
+    "switchboard_aggregator_addr": "TBD",
+    "usdc_metadata_addr": "0xf22bede237a07e121b56d91a491eb7bcdfd1f5907926a9e58338f964a01b17fa",
+    "treasury_address": "TBD",
+    "arbitrators": [],
+    "min_trading_window_seconds": 604800,
+    "min_signal_threshold": 10000000000,
+    "dispute_window_seconds": 259200
+  }
+}

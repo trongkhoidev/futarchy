@@ -1,0 +1,6 @@
+Compiling, may take a little while to download git dependencies...
+[1;32mINCLUDING DEPENDENCY[0m AptosFramework
+[1;32mINCLUDING DEPENDENCY[0m AptosStdlib
+[1;32mINCLUDING DEPENDENCY[0m MoveStdlib
+[1;32mINCLUDING DEPENDENCY[0m Switchboard
+[1;32mBUILDING[0m aptos_futarchy

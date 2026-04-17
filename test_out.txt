@@ -1,0 +1,104 @@
+INCLUDING DEPENDENCY AptosFramework
+INCLUDING DEPENDENCY AptosStdlib
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Switchboard
+BUILDING aptos_futarchy
+warning: This assignment/binding to the left-hand-side variable `total_supply` is unused. Consider removing this assignment/binding, or prefixing the left-hand-side variable with an underscore (e.g., `_total_supply`), or renaming to `_`
+   ┌─ /Users/admin/Development/aptosDAO/tests/governance_tests.move:32:28
+   │
+32 │         let total_supply = governance::get_total_supply();
+   │                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: This assignment/binding to the left-hand-side variable `p_no` is unused. Consider removing this assignment/binding, or prefixing the left-hand-side variable with an underscore (e.g., `_p_no`), or renaming to `_`
+    ┌─ /Users/admin/Development/aptosDAO/tests/integration_tests.move:288:29
+    │
+288 │         let (p_yes, p_no) = market::get_prices(pass_market_addr);
+    │                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: This assignment/binding to the left-hand-side variable `mint_ref` is unused. Consider removing this assignment/binding, or prefixing the left-hand-side variable with an underscore (e.g., `_mint_ref`), or renaming to `_`
+   ┌─ /Users/admin/Development/aptosDAO/tests/listing_tests.move:18:43
+   │
+18 │         let (collateral_meta, mint_ref) = setup_test(aptos_framework, admin, user);
+   │                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: This assignment/binding to the left-hand-side variable `collateral_meta` is unused. Consider removing this assignment/binding, or prefixing the left-hand-side variable with an underscore (e.g., `_collateral_meta`), or renaming to `_`
+   ┌─ /Users/admin/Development/aptosDAO/tests/router_tests.move:18:48
+   │
+18 │         let (proposal_addr, collateral_meta) = setup_test(aptos_framework, admin, user);
+   │                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: This assignment/binding to the left-hand-side variable `addr_bytes` is unused. Consider removing this assignment/binding, or prefixing the left-hand-side variable with an underscore (e.g., `_addr_bytes`), or renaming to `_`
+   ┌─ /Users/admin/Development/aptosDAO/tests/v2_enhancement_tests.move:52:26
+   │
+52 │         let addr_bytes = b"cf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217"; // Mock @futarchy_addr bytes or similar
+   │                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: Unused value of parameter `user`. Consider removing the parameter, or prefixing with an underscore (e.g., `_user`), or binding to `_`
+    ┌─ /Users/admin/Development/aptosDAO/tests/v2_safety_tests.move:119:86
+    │
+119 │     fun test_self_governance_config_update(aptos_framework: &signer, admin: &signer, user: &signer) {
+    │                                                                                      ^^^^
+
+Running Move unit tests
+[ PASS    ] 0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217::v2_security_audit_tests::test_4_token_minting_and_invariants
+[ FAIL    ] 0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217::v2_security_audit_tests::test_annulment_logic_principal_recovery
+[ FAIL    ] 0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217::v2_security_audit_tests::test_dispute_and_arbitration_lifecycle
+[ PASS    ] 0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217::v2_security_audit_tests::test_double_redemption_fails
+[debug] 98978766
+[ FAIL    ] 0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217::v2_security_audit_tests::test_market_isolation_and_yield_accounting
+
+Test failures:
+
+Failures in 0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217::v2_security_audit_tests:
+
+┌── test_annulment_logic_principal_recovery ──────
+│ error[E11001]: test failure
+│     ┌─ /Users/admin/Development/aptosDAO/sources/vault.move:155:9
+│     │
+│ 149 │     public entry fun redeem_annulled_tokens(
+│     │                      ---------------------- In this function in 0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217::vault
+│     ·
+│ 155 │         assert!(vault.resolved, ERR_VAULT_NOT_RESOLVED);
+│     │         ^^^^^^ Test was not expected to error, but it aborted with code 102 originating in the module cf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217::vault rooted here
+│ 
+│ 
+│ stack trace
+│ 	v2_security_audit_tests::test_annulment_logic_principal_recovery(/Users/admin/Development/aptosDAO/tests/v2_security_audit_tests.move:120)
+│ 
+└──────────────────
+
+
+┌── test_dispute_and_arbitration_lifecycle ──────
+│ error[E11001]: test failure
+│     ┌─ /Users/admin/.move/https___github_com_aptos-labs_aptos-core_git_aptos-node-v1.20.1/aptos-move/framework/aptos-framework/sources/object.move:195:9
+│     │
+│ 194 │     public fun address_to_object<T: key>(object: address): Object<T> {
+│     │                ----------------- In this function in 0x1::object
+│ 195 │         assert!(exists<ObjectCore>(object), error::not_found(EOBJECT_DOES_NOT_EXIST));
+│     │         ^^^^^^ Test was not expected to error, but it aborted with code 393218 originating in the module 0000000000000000000000000000000000000000000000000000000000000001::object rooted here
+│ 
+│ 
+│ stack trace
+│ 	oracle_adapter::resolve_with_switchboard(/Users/admin/Development/aptosDAO/sources/oracle_adapter.move:30)
+│ 	v2_security_audit_tests::test_dispute_and_arbitration_lifecycle(/Users/admin/Development/aptosDAO/tests/v2_security_audit_tests.move:219)
+│ 
+└──────────────────
+
+
+┌── test_market_isolation_and_yield_accounting ──────
+│ error[E11001]: test failure
+│     ┌─ /Users/admin/Development/aptosDAO/tests/v2_security_audit_tests.move:193:9
+│     │
+│ 129 │     fun test_market_isolation_and_yield_accounting(aptos_framework: &signer, admin: &signer, user: &signer) {
+│     │         ------------------------------------------ In this function in 0xcf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217::v2_security_audit_tests
+│     ·
+│ 193 │         assert!(u_yes == 100000000 || u_yes == 99699097 || u_yes == 99699100, 6); // Allow slight variation
+│     │         ^^^^^^ Test was not expected to error, but it aborted with code 6 originating in the module cf180853668cd37dc3a5091dc64033a6e30b17c3cad35a9b3a4cbb49b6809217::v2_security_audit_tests rooted here
+│ 
+│ 
+└──────────────────
+
+Test result: FAILED. Total tests: 5; passed: 2; failed: 3
+{
+  "Error": "Move unit tests failed"
+}
