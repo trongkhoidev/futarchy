@@ -1,3 +1,8 @@
 .aptos/
 build/
 node_modules/
+bin/
+temp_scripts/
+*.txt
+*.bpl
+current_key.txt*
