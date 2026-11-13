@@ -15,8 +15,6 @@ module futarchy_addr::integration_tests {
     use futarchy_addr::oracle_adapter;
     use futarchy_addr::faucet;
     use futarchy_addr::math_utils as math;
-    use switchboard_adapter::aggregator;
-    use switchboard_adapter::decimal;
     use futarchy_addr::config;
 
     fun setup_test(aptos_framework: &signer, admin: &signer) {
@@ -57,6 +55,8 @@ module futarchy_addr::integration_tests {
             user,
             prop_desc,
             string::utf8(b"Increase users by 10%"),
+            b"TICK",
+            b"CAT",
             collateral_meta,
             3600, // 1 hour window
             (1000 * scale as u64), // initial collateral
@@ -104,26 +104,14 @@ module futarchy_addr::integration_tests {
         // 6. Finalize Proposal
         autocrat::finalize_proposal(admin, prop_addr);
         
-        // 7. Resolve Metric using Oracle Adapter
-        let aggregator_addr = aggregator::new_aggregator(
-            admin,
-            @0x1,
-            string::utf8(b"Metrc"),
-            std::vector::empty<u8>(),
-            1,
-            1000,
-            1000,
-            1
-        );
-        let aggregator_obj = object::address_to_object<aggregator::Aggregator>(aggregator_addr);
-        aggregator::set_current_result(aggregator_obj, decimal::new(1, false), timestamp::now_seconds());
-
-        oracle_adapter::resolve_with_switchboard(
-            admin,
+        // 7. Resolve Metric using Oracle Adapter (DIVE)
+        config::update_config(admin, signer::address_of(admin), @0x1, 3600, 1000 * 1000000, 86400);
+        let reporter = account::create_signer_for_test(@0x1);
+        oracle_adapter::resolve_with_dive(
+            &reporter,
             prop_addr,
-            aggregator_addr,
-            std::vector::empty<vector<u8>>(),
-            1000
+            true, // Result: Pass
+            string::utf8(b"ipfs://divedata")
         );
 
         // Fast forward 24h
@@ -177,7 +165,7 @@ module futarchy_addr::integration_tests {
         autocrat::submit_proposal(
             user,
             string::utf8(b"Whale Test"),
-            string::utf8(b"Manipulate me"),
+            string::utf8(b"Manipulate me"), b"TICK", b"CAT",
             collateral_meta,
             3600, // 1 hour window
             (100 * scale as u64),
@@ -238,7 +226,7 @@ module futarchy_addr::integration_tests {
         autocrat::submit_proposal(
             admin,
             string::utf8(b"NBA: Lakers vs Celtics"),
-            string::utf8(b"API-Sports"),
+            string::utf8(b"API-Sports"), b"TICK", b"CAT",
             collateral_meta,
             window_seconds,
             initial_liquidity,
@@ -253,7 +241,7 @@ module futarchy_addr::integration_tests {
         autocrat::submit_proposal(
             admin,
             string::utf8(b"Switchboard V3 Launch"),
-            string::utf8(b"GNews"),
+            string::utf8(b"GNews"), b"TICK", b"CAT",
             collateral_meta,
             window_seconds,
             initial_liquidity,
@@ -287,7 +275,7 @@ module futarchy_addr::integration_tests {
         primary_fungible_store::deposit(signer::address_of(user), fungible_asset::mint(&collateral_mint, 10000 * 1000000));
 
         // 2. Create Market (Implied Prob 50%)
-        autocrat::submit_proposal(admin, string::utf8(b"Test"), string::utf8(b""), collateral_meta, 3600, initial_liquidity, (initial_liquidity as u128) * 10, std::vector::empty<u8>(), @0x1, false, 0);
+        autocrat::submit_proposal(admin, string::utf8(b"Test"), string::utf8(b""), b"TICK", b"CAT", collateral_meta, 3600, initial_liquidity, (initial_liquidity as u128) * 10, std::vector::empty<u8>(), @0x1, false, 0);
         let prop_addr = object::create_object_address(&signer::address_of(admin), b"Test");
         let pass_market_addr = autocrat::get_pass_market_addr(prop_addr);
 
@@ -325,7 +313,7 @@ module futarchy_addr::integration_tests {
         primary_fungible_store::deposit(signer::address_of(user), fungible_asset::mint(&collateral_mint, 10000 * 1000000));
 
         // 2. Create Market with σ = 10000 * 10^6 (consistent with reserve decimals)
-        autocrat::submit_proposal(admin, string::utf8(b"SigmaTest"), string::utf8(b""), collateral_meta, 3600, initial_liquidity, 10000 * 1000000, std::vector::empty<u8>(), @0x1, false, 0);
+        autocrat::submit_proposal(admin, string::utf8(b"SigmaTest"), string::utf8(b""), b"TICK", b"CAT", collateral_meta, 3600, initial_liquidity, 10000 * 1000000, std::vector::empty<u8>(), @0x1, false, 0);
         let prop_addr = object::create_object_address(&signer::address_of(admin), b"SigmaTest");
         let pass_market_addr = autocrat::get_pass_market_addr(prop_addr);
 
@@ -369,7 +357,7 @@ module futarchy_addr::integration_tests {
         autocrat::submit_proposal(
             user,
             string::utf8(b"Cancel Test"),
-            string::utf8(b"Metric"),
+            string::utf8(b"Metric"), b"TICK", b"CAT",
             collateral_meta,
             3600,
             100 * scale,

@@ -11,7 +11,7 @@ module futarchy_addr::config {
     struct GovernanceConfig has key {
         treasury_address: address,
         usdc_metadata: Object<Metadata>,
-        switchboard_oracle_addr: address,
+        dive_reporter_address: address,
         arbitration_panel: vector<address>,
         min_trading_window_seconds: u64,
         min_signal_threshold: u128,
@@ -24,7 +24,7 @@ module futarchy_addr::config {
         admin: &signer,
         treasury_address: address,
         usdc_metadata: Object<Metadata>,
-        switchboard_oracle_addr: address,
+        dive_reporter_address: address,
         arbitration_panel: vector<address>,
         min_trading_window_seconds: u64,
         min_signal_threshold: u128,
@@ -35,7 +35,7 @@ module futarchy_addr::config {
         move_to(admin, GovernanceConfig {
             treasury_address,
             usdc_metadata,
-            switchboard_oracle_addr,
+            dive_reporter_address,
             arbitration_panel,
             min_trading_window_seconds,
             min_signal_threshold,
@@ -49,7 +49,7 @@ module futarchy_addr::config {
             move_to(admin, GovernanceConfig {
                 treasury_address: signer::address_of(admin),
                 usdc_metadata: usdc,
-                switchboard_oracle_addr: @0x1,
+                dive_reporter_address: @0x1,
                 arbitration_panel: std::vector::singleton(signer::address_of(admin)),
                 min_trading_window_seconds: 3600,
                 min_signal_threshold: 1000,
@@ -69,8 +69,8 @@ module futarchy_addr::config {
     }
 
     #[view]
-    public fun get_switchboard_oracle_addr(): address acquires GovernanceConfig {
-        borrow_global<GovernanceConfig>(@futarchy_addr).switchboard_oracle_addr
+    public fun get_dive_reporter_address(): address acquires GovernanceConfig {
+        borrow_global<GovernanceConfig>(@futarchy_addr).dive_reporter_address
     }
 
     #[view]
@@ -97,6 +97,7 @@ module futarchy_addr::config {
     public entry fun update_config(
         admin: &signer,
         treasury_address: address,
+        dive_reporter_address: address,
         min_trading_window_seconds: u64,
         min_signal_threshold: u128,
         dispute_window_seconds: u64,
@@ -104,6 +105,7 @@ module futarchy_addr::config {
         assert!(signer::address_of(admin) == @futarchy_addr, ERR_NOT_AUTHORIZED);
         let config = borrow_global_mut<GovernanceConfig>(@futarchy_addr);
         config.treasury_address = treasury_address;
+        config.dive_reporter_address = dive_reporter_address;
         config.min_trading_window_seconds = min_trading_window_seconds;
         config.min_signal_threshold = min_signal_threshold;
         config.dispute_window_seconds = dispute_window_seconds;

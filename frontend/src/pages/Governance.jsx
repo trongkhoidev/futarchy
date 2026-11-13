@@ -7,7 +7,7 @@ export default function Create() {
       <EmptyState 
         icon={PlusCircle} 
         title="Create New Proposal" 
-        description="Launch a new futarchy market to let the community decide on the future of the DAO. This feature is coming soon to the testnet interface." 
+        description="Launch a new daPTOS market to let the community decide on the future of the DAO. This feature is coming soon to the testnet interface." 
       />
     </div>
   );

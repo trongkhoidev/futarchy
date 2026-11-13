@@ -14,15 +14,12 @@ module futarchy_addr::v2_safety_tests {
     use futarchy_addr::config;
     use futarchy_addr::faucet;
 
-    #[test(aptos_framework = @0x1, admin = @futarchy_addr, user = @0x123, challenger = @0x456)]
-    fun test_dispute_and_arbitration_upheld(aptos_framework: &signer, admin: &signer, user: &signer, challenger: &signer) {
+    #[test(aptos_framework = @0x1, admin = @futarchy_addr, user = @0x123, challenger = @0x456, reporter = @0x1)]
+    fun test_dispute_and_arbitration_upheld(aptos_framework: &signer, admin: &signer, user: &signer, challenger: &signer, reporter: &signer) {
         let (proposal_addr, collateral_meta) = setup_v2_test(aptos_framework, admin, user, challenger);
         
-        // 1. Propose resolution (Optimistic)
-        // We bypass switchboard adapter for simplicity here and call autocrat directly via friend (but we can't from test unless we use mock)
-        // Let's use oracle_adapter's real entry point with a mock aggregator result
-        let aggregator_addr = mock_aggregator(admin, 1); // True result
-        oracle_adapter::resolve_with_switchboard(user, proposal_addr, aggregator_addr, std::vector::empty<vector<u8>>(), 1000);
+        // 1. Propose resolution (Optimistic via DIVE)
+        oracle_adapter::resolve_with_dive(reporter, proposal_addr, true, std::string::utf8(b"ipfs://reasoning"));
         
         assert!(autocrat::get_proposal_status(proposal_addr) == 6, 1); // PENDING_DISPUTE
         
@@ -43,11 +40,11 @@ module futarchy_addr::v2_safety_tests {
         assert!(primary_fungible_store::balance(signer::address_of(challenger), collateral_meta) == balance_before, 5);
     }
 
-    #[test(aptos_framework = @0x1, admin = @futarchy_addr, user = @0x123, challenger = @0x456)]
-    fun test_dispute_and_arbitration_dismissed(aptos_framework: &signer, admin: &signer, user: &signer, challenger: &signer) {
+    #[test(aptos_framework = @0x1, admin = @futarchy_addr, user = @0x123, challenger = @0x456, reporter = @0x1)]
+    fun test_dispute_and_arbitration_dismissed(aptos_framework: &signer, admin: &signer, user: &signer, challenger: &signer, reporter: &signer) {
         let (proposal_addr, _collateral_meta) = setup_v2_test(aptos_framework, admin, user, challenger);
         
-        oracle_adapter::resolve_with_switchboard(user, proposal_addr, mock_aggregator(admin, 1), std::vector::empty<vector<u8>>(), 1000);
+        oracle_adapter::resolve_with_dive(reporter, proposal_addr, true, std::string::utf8(b"ipfs://reasoning"));
         
         oracle_adapter::challenge_resolution(challenger, proposal_addr);
         
@@ -55,23 +52,18 @@ module futarchy_addr::v2_safety_tests {
         autocrat::arbitrate_dispute(admin, proposal_addr, false); // Dismiss
         
         assert!(autocrat::get_proposal_status(proposal_addr) == 8, 6); // FINALIZED
-        
-        // 4. Verify Bond Slashed (to treasury)
-        // Bond is taken from challenger but not returned
-        // We'd check treasury balance here
     }
 
-    #[test(aptos_framework = @0x1, admin = @futarchy_addr, user = @0x123, challenger = @0x456)]
-    fun test_dispute_timeout(aptos_framework: &signer, admin: &signer, user: &signer, challenger: &signer) {
+    #[test(aptos_framework = @0x1, admin = @futarchy_addr, user = @0x123, challenger = @0x456, reporter = @0x1)]
+    fun test_dispute_timeout(aptos_framework: &signer, admin: &signer, user: &signer, challenger: &signer, reporter: &signer) {
         let (proposal_addr, _) = setup_v2_test(aptos_framework, admin, user, challenger);
         
-        oracle_adapter::resolve_with_switchboard(user, proposal_addr, mock_aggregator(admin, 1), std::vector::empty<vector<u8>>(), 1000);
-        oracle_adapter::challenge_resolution(challenger, proposal_addr);
+        oracle_adapter::resolve_with_dive(reporter, proposal_addr, true, std::string::utf8(b"ipfs://reasoning"));
         
-        // Fast forward 72 hours + 1s
-        timestamp::fast_forward_seconds(72 * 3600 + 1);
+        // Fast forward 24 hours (dispute window) + 1s
+        timestamp::fast_forward_seconds(86400 + 1);
         
-        autocrat::finalize_dispute_fallback(user, proposal_addr);
+        autocrat::finalize_resolution(user, proposal_addr);
         assert!(autocrat::get_proposal_status(proposal_addr) == 8, 7); // FINALIZED
     }
 
@@ -111,9 +103,25 @@ module futarchy_addr::v2_safety_tests {
         // Executing payload in setup was empty (std::vector::empty<u8>())
         // Empty payload (< 32 bytes) should be marked failed (execution_status = 2)
         autocrat::execute_payload(user, proposal_addr);
+        assert!(autocrat::get_proposal_execution_status(proposal_addr) == 2, 701);
+    }
+
+    #[test(aptos_framework = @0x1, admin = @futarchy_addr, user = @0x123, challenger = @0x456)]
+    fun test_execute_payload_unauthorized_target(aptos_framework: &signer, admin: &signer, user: &signer, challenger: &signer) {
+        let (proposal_addr, _) = setup_v2_test(aptos_framework, admin, user, challenger);
         
-        // Note: we can't easily check execution_status without a view function,
-        // but it shouldn't abort if it fails logically (it returns 2).
+        // Set a payload targeting an unauthorized address (@0xDEAD)
+        let payload = futarchy_addr::math_utils::address_to_vector(@0xDEAD);
+        std::vector::append(&mut payload, b"some_data");
+        autocrat::set_payload_for_test(proposal_addr, payload);
+        
+        // Finalize it
+        autocrat::set_status_for_test(proposal_addr, 8); // FINALIZED
+        autocrat::set_outcome_for_test(proposal_addr, 1); // Won
+
+        // Should return 2 (Failed due to whitelist)
+        autocrat::execute_payload(user, proposal_addr);
+        assert!(autocrat::get_proposal_execution_status(proposal_addr) == 2, 702);
     }
 
     #[test(aptos_framework = @0x1, admin = @futarchy_addr, user = @0x123)]
@@ -173,7 +181,7 @@ module futarchy_addr::v2_safety_tests {
         autocrat::submit_proposal(
             user,
             string::utf8(b"V2 Test"),
-            string::utf8(b""),
+            string::utf8(b""), b"TICK", b"CAT",
             collateral_metadata,
             3600,
             1000 * 1000000,
@@ -188,14 +196,5 @@ module futarchy_addr::v2_safety_tests {
         autocrat::set_status_for_test(prop_addr, 3); // STATUS_RESOLVED (Passed Twap)
         
         (prop_addr, collateral_metadata)
-    }
-
-    fun mock_aggregator(admin: &signer, value: u128): address {
-        use switchboard::aggregator;
-        use switchboard::decimal;
-        let addr = aggregator::new_aggregator(admin, @0x1, string::utf8(b"Mock"), std::vector::empty<u8>(), 1, 1000, 1000, 1);
-        let obj = object::address_to_object<aggregator::Aggregator>(addr);
-        aggregator::set_current_result(obj, decimal::new(value, false), timestamp::now_seconds());
-        addr
     }
 }

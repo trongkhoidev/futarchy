@@ -38,7 +38,7 @@ module futarchy_addr::v2_yield_tests {
         autocrat::submit_proposal(
             user,
             string::utf8(b"Yield Test"),
-            string::utf8(b""),
+            string::utf8(b""), b"TICK", b"CAT",
             collateral_metadata,
             3600,
             1000 * 1000000,
@@ -93,7 +93,7 @@ module futarchy_addr::v2_yield_tests {
         primary_fungible_store::deposit(signer::address_of(user), fungible_asset::mint(&collateral_mint, 10000 * 1000000));
         
         let rate_scale = 1000000;
-        autocrat::submit_proposal(user, string::utf8(b"Annul Test"), string::utf8(b""), collateral_metadata, 3600, 1000 * 1000000, 10000 * 1000000, std::vector::empty<u8>(), @0x1, true, (rate_scale as u128));
+        autocrat::submit_proposal(user, string::utf8(b"Annul Test"), string::utf8(b""), b"TICK", b"CAT", collateral_metadata, 3600, 1000 * 1000000, 10000 * 1000000, std::vector::empty<u8>(), @0x1, true, (rate_scale as u128));
         let proposal_addr = object::create_object_address(&signer::address_of(user), b"Annul Test");
 
         // 10% yield

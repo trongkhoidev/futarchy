@@ -78,8 +78,7 @@ export default function Layout() {
       {/* Mobile Header */}
       <div className="md:hidden flex items-center justify-between p-4 border-b border-white/5 bg-surface-1/80 backdrop-blur-md sticky top-0 z-50">
         <div className="flex items-center space-x-2">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-brand to-brand-dark" />
-          <h2 className="text-lg font-heading font-bold tracking-tight">FUTARCHY</h2>
+          <img src="/image/logo.png" alt="daPTOS Logo" className="h-8 w-auto" />
         </div>
         <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="p-2 text-gray-400">
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -99,14 +98,9 @@ export default function Layout() {
 
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-64 border-r border-white/5 p-6 flex-col space-y-6 shrink-0 sticky top-0 h-screen">
-        <div className="flex items-center space-x-3 px-2 mb-6">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center">
-            <ArrowRightLeft size={18} className="text-white" />
-          </div>
-          <div>
-            <h2 className="text-lg font-heading font-bold tracking-tight">FUTARCHY</h2>
-            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Aptos Protocol</p>
-          </div>
+        <div className="flex flex-col px-2 mb-6 space-y-1">
+          <img src="/image/logo.png" alt="daPTOS Logo" className="w-32 h-auto" />
+          <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest pl-1">Aptos Protocol</p>
         </div>
 
         <nav className="flex-1 space-y-1.5">
@@ -120,7 +114,7 @@ export default function Layout() {
           className="block p-4 rounded-2xl bg-gradient-to-br from-brand/20 to-transparent border border-brand/20 hover:border-brand/40 transition-all group"
         >
           <p className="text-sm font-semibold mb-1 group-hover:text-brand transition-colors">Create Proposal</p>
-          <p className="text-xs text-gray-400 mb-3">Start a new futarchy market.</p>
+          <p className="text-xs text-gray-400 mb-3">Start a new daPTOS market.</p>
           <div className="w-full py-2 bg-brand rounded-xl text-sm font-bold flex items-center justify-center space-x-2 text-white shadow-[0_0_20px_rgba(170,59,255,0.2)] group-hover:shadow-[0_0_30px_rgba(170,59,255,0.4)] transition-all">
             <PlusCircle size={16} />
             <span>New Proposal</span>

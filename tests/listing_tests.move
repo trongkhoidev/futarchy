@@ -32,7 +32,7 @@ module futarchy_addr::listing_tests {
         autocrat::submit_proposal(
             user,
             string::utf8(b"Listing Fee Test"),
-            string::utf8(b""),
+            string::utf8(b""), b"TICK", b"CAT",
             collateral_meta,
             3600,
             initial_collateral,
@@ -59,7 +59,7 @@ module futarchy_addr::listing_tests {
         autocrat::submit_proposal(
             admin,
             string::utf8(b"Admin Waiver Test"),
-            string::utf8(b""),
+            string::utf8(b""), b"TICK", b"CAT",
             collateral_meta,
             3600,
             initial_collateral,

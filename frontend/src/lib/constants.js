@@ -1,5 +1,5 @@
-export const FUTARCHY_ADDR = import.meta.env.VITE_FUTARCHY_ADDR || '0x4c7ae70e3ff7d3fc9ea141847015975c7930955a2eef9a9e0e1f6230f94259dd';
-export const USDC_METADATA = import.meta.env.VITE_USDC_METADATA || '0x43b5654ce673b37041a8901f914e8b17b356acc455a5b22d9daba20398645c8c';
+export const FUTARCHY_ADDR = import.meta.env.VITE_FUTARCHY_ADDR || '0x17b68c7217596bc6de48e147975ad887308c51bff9cd51165b29d0b9c503e569';
+export const USDC_METADATA = import.meta.env.VITE_USDC_METADATA || '0xe1ebac1d5207136cdbd8f83e900bafca316ea0f5af3d56c26b54346149caf825';
 export const ORACLE_ADAPTER_ADDR = FUTARCHY_ADDR; // The adapter is part of the same package
 
 // Module function paths
@@ -9,7 +9,7 @@ export const MODULE = {
   vault: `${FUTARCHY_ADDR}::vault`,
   router: `${FUTARCHY_ADDR}::router`,
   oracle: `${FUTARCHY_ADDR}::oracle_adapter`,
-  config: `${FUTARCHY_ADDR}::config`,
+  config: `${FUTARCHY_ADDR}::autocrat`,
   governance: `${FUTARCHY_ADDR}::governance`,
   faucet: `${FUTARCHY_ADDR}::faucet`,
   dispatcher: `${FUTARCHY_ADDR}::dispatcher`,

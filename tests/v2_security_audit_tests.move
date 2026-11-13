@@ -44,7 +44,7 @@ module futarchy_addr::v2_security_audit_tests {
         faucet::claim(user);
         
         let amount = 100 * 1000000;
-        autocrat::submit_proposal(user, string::utf8(b"Tokenomics Test"), string::utf8(b"Metric"), collateral_meta, 3600, amount, (amount as u128) * 10, vector::empty<u8>(), @0x1, false, 0);
+        autocrat::submit_proposal(user, string::utf8(b"Tokenomics Test"), string::utf8(b"Metric"), b"TICK", b"CAT", collateral_meta, 3600, amount, (amount as u128) * 10, vector::empty<u8>(), @0x1, false, 0);
         
         let prop_addr = object::create_object_address(&signer::address_of(user), b"Tokenomics Test");
         
@@ -86,7 +86,7 @@ module futarchy_addr::v2_security_audit_tests {
         faucet::claim(user);
         faucet::claim(user); // Need 2010 mUSDC for 1000 prop + fee
         let amount = 1000 * 1000000;
-        autocrat::submit_proposal(user, string::utf8(b"Annulment Test"), string::utf8(b""), collateral_meta, 3600, amount, (amount as u128) * 10, vector::empty<u8>(), @0x1, false, 0);
+        autocrat::submit_proposal(user, string::utf8(b"Annulment Test"), string::utf8(b""), b"TICK", b"CAT", collateral_meta, 3600, amount, (amount as u128) * 10, vector::empty<u8>(), @0x1, false, 0);
         let prop_addr = object::create_object_address(&signer::address_of(user), b"Annulment Test");
 
         // FAIL tokens should be annulled. User should have 1000 FAIL YES and 1000 FAIL NO from initial seeding.
@@ -123,30 +123,26 @@ module futarchy_addr::v2_security_audit_tests {
         faucet::claim(user);
         faucet::claim(user);
         faucet::claim(user); // More claims for safety
-        autocrat::submit_proposal(user, string::utf8(b"Dispute Test"), string::utf8(b""), collateral_meta, 3600, 1000 * 1000000, 10000 * 1000000, vector::empty<u8>(), @0x1, false, 0);
+        autocrat::submit_proposal(user, string::utf8(b"Dispute Test"), string::utf8(b""), b"TICK", b"CAT", collateral_meta, 3600, 1000 * 1000000, 10000 * 1000000, vector::empty<u8>(), @0x1, false, 0);
         let prop_addr = object::create_object_address(&signer::address_of(user), b"Dispute Test");
 
         timestamp::fast_forward_seconds(3601);
         autocrat::set_outcome_for_test(prop_addr, 1); // PASS
         autocrat::set_status_for_test(prop_addr, 3); // STATUS_RESOLVED
         
-        // Oracle Resolves
-        let aggregator_addr = mock_aggregator(admin, 1);
-        oracle_adapter::resolve_with_switchboard(admin, prop_addr, aggregator_addr, vector::empty(), 1000);
+        // Oracle Resolves (DIVE)
+        config::update_config(admin, signer::address_of(admin), @0x1, 3600, 1000 * 1000000, 86400); 
+        let reporter = account::create_signer_for_test(@0x1);
+        oracle_adapter::resolve_with_dive(&reporter, prop_addr, true, string::utf8(b"ipfs://dive"));
         assert!(autocrat::get_proposal_status(prop_addr) == 6, 8); // PENDING_DISPUTE
 
         // Challenge with Bond
-        // Bond = max(500, 1% TVL). TVL is 2000 (Initial). 1% is 20. So bond is 500.
-        faucet::claim(user);
         oracle_adapter::challenge_resolution(user, prop_addr);
         assert!(autocrat::get_proposal_status(prop_addr) == 7, 9); // DISPUTED
 
         // Arbitration Nullify
         autocrat::arbitrate_dispute(admin, prop_addr, true);
         assert!(autocrat::get_proposal_status(prop_addr) == 9, 10); // ABORTED
-
-        // Verify winner tokens are useless and everyone gets refund
-        // (Handled by redem_cancelled_tokens logic)
     }
 
     // --- 4. Edge Cases ---
@@ -160,7 +156,7 @@ module futarchy_addr::v2_security_audit_tests {
         faucet::claim(user);
 
         faucet::claim(user);
-        autocrat::submit_proposal(user, string::utf8(b"Double Redeem"), string::utf8(b""), collateral_meta, 3600, 100 * 1000000, 1000 * 1000000, vector::empty<u8>(), @0x1, false, 0);
+        autocrat::submit_proposal(user, string::utf8(b"Double Redeem"), string::utf8(b""), b"TICK", b"CAT", collateral_meta, 3600, 100 * 1000000, 1000 * 1000000, vector::empty<u8>(), @0x1, false, 0);
         let prop_addr = object::create_object_address(&signer::address_of(user), b"Double Redeem");
 
         timestamp::fast_forward_seconds(3601);
@@ -176,14 +172,5 @@ module futarchy_addr::v2_security_audit_tests {
         vault::redeem_annulled_tokens(user, prop_addr, 10 * 1000000);
         // Attempting to redeem again should fail due to insufficient user balance of conditional tokens (they were burned)
         vault::redeem_annulled_tokens(user, prop_addr, 10 * 1000000);
-    }
-
-    fun mock_aggregator(admin: &signer, value: u128): address {
-        use switchboard::aggregator;
-        use switchboard::decimal;
-        let addr = aggregator::new_aggregator(admin, @0x1, string::utf8(b"Mock"), vector::empty<u8>(), 1, 1000, 1000, 1);
-        let obj = object::address_to_object<aggregator::Aggregator>(addr);
-        aggregator::set_current_result(obj, decimal::new(value, false), timestamp::now_seconds());
-        addr
     }
 }

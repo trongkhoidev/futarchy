@@ -1,6 +1,7 @@
 module futarchy_addr::vault {
     use std::signer;
     use std::string::{Self, String};
+    use aptos_std::string_utils;
     use std::option;
     use aptos_framework::object::{Self, Object};
     use aptos_framework::fungible_asset::{Self, Metadata, MintRef, BurnRef};
@@ -51,18 +52,31 @@ module futarchy_addr::vault {
     public(friend) fun create_token_set(
         admin: &signer,
         collateral_metadata: Object<Metadata>,
-        name_prefix: String,
-        suffix: String,
+        proposal_ticker: String,
+        proposal_id: u64,
+        branch_name: String,
+        branch_symbol: String,
     ): TokenSet {
-        let yes_name = copy name_prefix;
+        // [Ticker] [ID] - [Branch] YES
+        let yes_name = copy proposal_ticker;
         string::append(&mut yes_name, string::utf8(b" "));
-        string::append(&mut yes_name, copy suffix);
+        string::append(&mut yes_name, string_utils::to_string(&proposal_id));
+        string::append(&mut yes_name, string::utf8(b" - "));
+        string::append(&mut yes_name, copy branch_name);
         string::append(&mut yes_name, string::utf8(b" YES"));
         
-        let yes_symbol = copy suffix;
+        // [Ticker][ID][B]Y
+        let yes_symbol = copy proposal_ticker;
+        string::append(&mut yes_symbol, string_utils::to_string(&proposal_id));
+        string::append(&mut yes_symbol, copy branch_symbol);
         string::append(&mut yes_symbol, string::utf8(b"Y"));
         
         let yes_seed = *string::bytes(&yes_name);
+        // Truncate name for FA metadata to satisfy framework limits
+        if (string::length(&yes_name) > 32) {
+            yes_name = string::sub_string(&yes_name, 0, 32);
+        };
+
         // Using a more robust seed to avoid collisions
         let yes_constructor_ref = &object::create_named_object(admin, yes_seed);
         primary_fungible_store::create_primary_store_enabled_fungible_asset(
@@ -75,20 +89,30 @@ module futarchy_addr::vault {
             string::utf8(b""),
         );
 
-
         let mint_ref_yes = fungible_asset::generate_mint_ref(yes_constructor_ref);
         let burn_ref_yes = fungible_asset::generate_burn_ref(yes_constructor_ref);
         let yes_metadata = object::object_from_constructor_ref<Metadata>(yes_constructor_ref);
 
-        let no_name = name_prefix;
+        // [Ticker] [ID] - [Branch] NO
+        let no_name = copy proposal_ticker;
         string::append(&mut no_name, string::utf8(b" "));
-        string::append(&mut no_name, suffix);
+        string::append(&mut no_name, string_utils::to_string(&proposal_id));
+        string::append(&mut no_name, string::utf8(b" - "));
+        string::append(&mut no_name, copy branch_name);
         string::append(&mut no_name, string::utf8(b" NO"));
         
-        // Simple NO symbol
-        let no_symbol = string::utf8(b"NO");
+        // [Ticker][ID][B]N
+        let no_symbol = copy proposal_ticker;
+        string::append(&mut no_symbol, string_utils::to_string(&proposal_id));
+        string::append(&mut no_symbol, copy branch_symbol);
+        string::append(&mut no_symbol, string::utf8(b"N"));
 
         let no_seed = *string::bytes(&no_name);
+        // Truncate name for FA metadata to satisfy framework limits
+        if (string::length(&no_name) > 32) {
+            no_name = string::sub_string(&no_name, 0, 32);
+        };
+
         let no_constructor_ref = &object::create_named_object(admin, no_seed);
         primary_fungible_store::create_primary_store_enabled_fungible_asset(
             no_constructor_ref,
@@ -99,7 +123,6 @@ module futarchy_addr::vault {
             string::utf8(b""),
             string::utf8(b""),
         );
-
 
         let mint_ref_no = fungible_asset::generate_mint_ref(no_constructor_ref);
         let burn_ref_no = fungible_asset::generate_burn_ref(no_constructor_ref);
@@ -186,7 +209,8 @@ module futarchy_addr::vault {
         };
 
         // Levy 0.5% (50 bps) annulment fee on the TOTAL amount (principal + yield)
-        let fee_amount = ( (initial_payout as u128) * 50 / 10000 as u64 );
+        // Rounding UP to protect treasury and vault solvency: (amount * 50 + 9999) / 10000
+        let fee_amount = ( ((initial_payout as u128) * 50 + 9999) / 10000 as u64 );
         let payout_amount = initial_payout - fee_amount;
 
         if (fee_amount > 0) {
@@ -357,15 +381,18 @@ module futarchy_addr::vault {
         proposal_constructor_ref: &object::ConstructorRef,
         proposal_id: u64,
         collateral_metadata: Object<Metadata>,
-        name_prefix: String,
+        proposal_ticker: vector<u8>,
+        proposal_category: vector<u8>, // unused here currently
         is_yield_bearing: bool,
         initial_exchange_rate: u128,
     ): (Object<Metadata>, Object<Metadata>, Object<Metadata>, Object<Metadata>) {
         let proposal_signer = &object::generate_signer(proposal_constructor_ref);
         let extend_ref = object::generate_extend_ref(proposal_constructor_ref);
+        
+        let ticker_str = string::utf8(proposal_ticker);
 
-        let pass_tokens = create_token_set(admin, collateral_metadata, copy name_prefix, string::utf8(b"PASS"));
-        let fail_tokens = create_token_set(admin, collateral_metadata, name_prefix, string::utf8(b"FAIL"));
+        let pass_tokens = create_token_set(admin, collateral_metadata, copy ticker_str, proposal_id, string::utf8(b"Pass"), string::utf8(b"P"));
+        let fail_tokens = create_token_set(admin, collateral_metadata, copy ticker_str, proposal_id, string::utf8(b"Fail"), string::utf8(b"F"));
 
         let res_pass_yes = pass_tokens.yes_metadata;
         let res_pass_no = pass_tokens.no_metadata;

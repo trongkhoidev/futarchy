@@ -1,7 +1,6 @@
 import { createChart, ColorType } from 'lightweight-charts';
 import { useEffect, useRef } from 'react';
 
-export default function PriceChart({ data, containerClassName = '' }) {
 /**
  * Professional Dual-Line Chart for Futarchy Impact Analysis.
  * Visualizes Pass TWAP vs Fail TWAP.

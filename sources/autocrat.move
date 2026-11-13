@@ -6,7 +6,7 @@ module futarchy_addr::autocrat {
     use aptos_framework::primary_fungible_store;
     use aptos_framework::timestamp;
     use aptos_framework::event;
-    use futarchy_addr::config;
+    
     
     friend futarchy_addr::oracle_adapter;
 
@@ -130,6 +130,8 @@ module futarchy_addr::autocrat {
         account: &signer,
         description: String,
         success_metric: String,
+        proposal_ticker: vector<u8>,
+        proposal_category: vector<u8>,
         collateral_meta: Object<Metadata>,
         window_seconds: u64,
         initial_collateral: u64,
@@ -140,16 +142,18 @@ module futarchy_addr::autocrat {
         initial_exchange_rate: u128,
     ) acquires GlobalConfig {
 
-        let min_win = config::get_min_trading_window();
+        let config = borrow_global<GlobalConfig>(@futarchy_addr);
+        let min_win = config.min_trading_window_seconds;
         assert!(window_seconds >= min_win, ERR_WINDOW_TOO_SHORT);
         validate_sigma(liquidity_param, (initial_collateral as u128));
         
         let creator_addr = signer::address_of(account);
         let config = borrow_global_mut<GlobalConfig>(@futarchy_addr);
         
-        // Fee collection for non-admins
+        // Fee collection for non-admins (account that did not publish the module)
         if (creator_addr != @futarchy_addr) {
-            let treasury = config::get_treasury_address();
+            let treasury = config.treasury_address;
+            // Transfer listing fee (e.g., 10 USDC) to treasury
             primary_fungible_store::transfer(account, collateral_meta, treasury, config.listing_fee);
         };
 
@@ -169,7 +173,8 @@ module futarchy_addr::autocrat {
             proposal_constructor_ref,
             proposal_id,
             collateral_meta,
-            copy description,
+            proposal_ticker,
+            proposal_category,
             is_yield_bearing,
             initial_exchange_rate
         );
@@ -253,7 +258,8 @@ module futarchy_addr::autocrat {
         let fail_vol = futarchy_addr::market::get_cumulative_volume(proposal.fail_market_addr);
         let total_vol = pass_vol + fail_vol;
         
-        let min_signal = config::get_min_signal_threshold();
+        let config = borrow_global<GlobalConfig>(@futarchy_addr);
+        let min_signal = config.min_signal_threshold;
         
         // Veto check: One can still call veto_proposal manually
         // if they have sufficient delegated power. Automatic kill
@@ -326,21 +332,22 @@ module futarchy_addr::autocrat {
     }
 
     /// Calculates the required dispute bond based on tiered logic:
-    /// - < 5000 USDC TVL: 10% of Market TVL.
-    /// - >= 5000 USDC TVL: max(500 USDC, 1% of Market TVL).
+    /// - Max of 30% of total treasury (TVL) in the markets.
+    /// - Hard cap of 500 USDC.
+    /// Logic: min(30% of TVL, 500 USDC)
     public fun calculate_dispute_bond(proposal_address: address): u64 acquires Proposal {
         let proposal = borrow_global<Proposal>(proposal_address);
         let (pass_yes, pass_no) = futarchy_addr::market::get_reserves(proposal.pass_market_addr);
         let (fail_yes, fail_no) = futarchy_addr::market::get_reserves(proposal.fail_market_addr);
         let tvl = (pass_yes as u128) + (pass_no as u128) + (fail_yes as u128) + (fail_no as u128);
         
-        let threshold = 5000 * 1000000;
-        if (tvl < threshold) {
-            ((tvl / 10) as u64)
+        let cap_30_pct = ((tvl * 30 / 100) as u64);
+        let hard_cap_500 = 500 * 1000000;
+        
+        if (cap_30_pct < hard_cap_500) {
+            cap_30_pct
         } else {
-            let scaling_bond = ((tvl / 100) as u64);
-            let min_bond = 500 * 1000000;
-            if (scaling_bond > min_bond) { scaling_bond } else { min_bond }
+            hard_cap_500
         }
     }
 
@@ -361,11 +368,12 @@ module futarchy_addr::autocrat {
         proposal.last_twap_update = now;
     }
 
-    public(friend) fun set_pending_resolution(proposal_address: address, result: bool) acquires Proposal {
+    public(friend) fun set_pending_resolution(proposal_address: address, result: bool) acquires Proposal, GlobalConfig {
         let bond_amount = calculate_dispute_bond(proposal_address);
         let proposal = borrow_global_mut<Proposal>(proposal_address);
         assert!(proposal.status == STATUS_RESOLVED, ERR_INVALID_STATUS);
-        let window = config::get_dispute_window();
+        let config = borrow_global<GlobalConfig>(@futarchy_addr);
+        let window = config.dispute_window_seconds;
         let old_status = STATUS_RESOLVED;
         proposal.status = STATUS_PENDING_DISPUTE;
         proposal.dispute_window_end = timestamp::now_seconds() + window;
@@ -398,7 +406,8 @@ module futarchy_addr::autocrat {
 
     public entry fun arbitrate_dispute(account: &signer, proposal_address: address, nullify: bool) acquires Proposal, GlobalConfig {
         let arbitrator = signer::address_of(account);
-        let panel = config::get_arbitration_panel();
+        let config = borrow_global<GlobalConfig>(@futarchy_addr);
+        let panel = config.arbitration_panel;
         let (is_arbitrator, _) = std::vector::index_of(&panel, &arbitrator);
         assert!(is_arbitrator, ERR_NOT_AUTHORIZED);
         let proposal = borrow_global_mut<Proposal>(proposal_address);
@@ -429,7 +438,7 @@ module futarchy_addr::autocrat {
         } else if (dismiss_votes >= config.arbitration_threshold) {
             proposal.status = STATUS_FINALIZED;
             proposal.dispute_status = 3;
-            let treasury = config::get_treasury_address();
+            let treasury = config.treasury_address;
             futarchy_addr::vault::slash_dispute_bond(proposal_address, treasury, proposal.dispute_bond_amount);
             futarchy_addr::vault::resolve_metric(proposal_address, proposal.proposed_metric_result);
             event::emit(ProposalStatusChangedEvent { proposal_id: proposal.id, proposal_address, old_status, new_status: STATUS_FINALIZED });
@@ -458,13 +467,14 @@ module futarchy_addr::autocrat {
         proposal.execution_status = 1;
     }
 
-    public entry fun finalize_dispute_fallback(_account: &signer, proposal_address: address) acquires Proposal {
+    public entry fun finalize_dispute_fallback(_account: &signer, proposal_address: address) acquires Proposal, GlobalConfig {
         let proposal = borrow_global_mut<Proposal>(proposal_address);
         assert!(proposal.status == STATUS_DISPUTED, ERR_INVALID_STATUS);
         assert!(timestamp::now_seconds() > proposal.dispute_filed_at + (72 * 3600), ERR_WINDOW_NOT_CLOSED);
         proposal.status = STATUS_FINALIZED;
         proposal.dispute_status = 3;
-        let treasury = config::get_treasury_address();
+        let config = borrow_global<GlobalConfig>(@futarchy_addr);
+        let treasury = config.treasury_address;
         futarchy_addr::vault::slash_dispute_bond(proposal_address, treasury, proposal.dispute_bond_amount);
         futarchy_addr::vault::resolve_metric(proposal_address, proposal.proposed_metric_result);
     }
@@ -478,7 +488,21 @@ module futarchy_addr::autocrat {
     }
 
     #[view]
+    public fun get_proposal_trading_window(proposal_address: address): (u64, u64) acquires Proposal {
+        let p = borrow_global<Proposal>(proposal_address);
+        (p.trading_window_start, p.trading_window_end)
+    }
+
+    #[view]
+    public fun get_governance_config_data(): (u64, u64, u64, u64) acquires GlobalConfig {
+        let c = borrow_global<GlobalConfig>(@futarchy_addr);
+        (c.pass_premium_bps, c.min_trading_window_seconds, (c.veto_kill_threshold_bps as u64), c.listing_fee)
+    }
+
+    #[view]
     public fun get_proposal_status(proposal_address: address): u8 acquires Proposal { borrow_global<Proposal>(proposal_address).status }
+    #[view]
+    public fun get_proposal_execution_status(proposal_address: address): u8 acquires Proposal { borrow_global<Proposal>(proposal_address).execution_status }
     #[view]
     public fun get_pass_market_addr(proposal_address: address): address acquires Proposal { borrow_global<Proposal>(proposal_address).pass_market_addr }
     #[view]
@@ -529,6 +553,11 @@ module futarchy_addr::autocrat {
         let proposal = borrow_global_mut<Proposal>(proposal_address);
         proposal.twap_pass = pass;
         proposal.twap_fail = fail;
+    }
+    #[test_only]
+    public fun set_payload_for_test(proposal_address: address, payload: vector<u8>) acquires Proposal {
+        let proposal = borrow_global_mut<Proposal>(proposal_address);
+        proposal.execution_payload = payload;
     }
 
     spec set_pending_resolution {

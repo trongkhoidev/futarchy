@@ -42,7 +42,8 @@ module futarchy_addr::vault_tests {
             proposal_constructor_ref,
             1,
             collateral_metadata,
-            string::utf8(b"Test Proposal"),
+            b"Test Proposal",
+            b"Cat",
             false,
             0
         );
@@ -79,7 +80,7 @@ module futarchy_addr::vault_tests {
         primary_fungible_store::deposit(signer::address_of(user), collateral_fa);
 
         let proposal_constructor_ref = &object::create_named_object(admin, b"PROPOSAL_2");
-        vault::initialize_vault(admin, proposal_constructor_ref, 2, collateral_metadata, string::utf8(b"P2"), false, 0);
+        vault::initialize_vault(admin, proposal_constructor_ref, 2, collateral_metadata, b"P2", b"cat", false, 0);
         let proposal_addr = object::address_from_constructor_ref(proposal_constructor_ref);
 
 
@@ -120,7 +121,7 @@ module futarchy_addr::vault_tests {
         primary_fungible_store::deposit(signer::address_of(user), collateral_fa);
 
         let proposal_constructor_ref = &object::create_named_object(admin, b"PROPOSAL_3");
-        vault::initialize_vault(admin, proposal_constructor_ref, 3, collateral_metadata, string::utf8(b"P3"), false, 0);
+        vault::initialize_vault(admin, proposal_constructor_ref, 3, collateral_metadata, b"P3", b"cat", false, 0);
         let proposal_addr = object::address_from_constructor_ref(proposal_constructor_ref);
 
 

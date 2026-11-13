@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, TrendingUp, AlertCircle, ExternalLink } from 'lucide-react';
+import { ArrowLeft, TrendingUp, AlertCircle, ExternalLink, Zap, Shield, CheckCircle2 } from 'lucide-react';
 import { GlassCard, ProbabilityBar, StatusBadge } from '../components/ui';
+import PriceChart from '../components/PriceChart';
 import { useStore } from '../stores/useStore';
 import { PROPOSAL_STATUS, MODULE, ORACLE_ADAPTER_ADDR } from '../lib/constants';
 import { formatUSDC, truncateAddress, buildPayload, parseUSDC } from '../lib/aptos';
@@ -16,7 +17,7 @@ import { isEnacting, calculateExpectedOutput, calculateDynamicFee } from '../lib
 export default function ProposalDetail() {
   const { id } = useParams();
   const { connected, signAndSubmitTransaction, account } = useWallet();
-  const { proposals, marketData, governanceConfig } = useStore();
+  const { proposals, marketData, governanceConfig, priceHistory } = useStore();
   
   // Find proposal
   const proposal = proposals.find(p => p.address === id);

@@ -4,13 +4,15 @@ import { useNavigate } from 'react-router-dom';
 import { PlusCircle, Info, Calculator, Zap } from 'lucide-react';
 import { GlassCard } from '../components/ui';
 import { buildPayload } from '../lib/aptos';
-import { MODULE, ORACLE_ADAPTER_ADDR } from '../lib/constants';
+import { MODULE, ORACLE_ADAPTER_ADDR, USDC_METADATA } from '../lib/constants';
 import { toast } from 'sonner';
 
 export default function CreateProposal() {
   const { connected, signAndSubmitTransaction, account } = useWallet();
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [aiMetadata, setAiMetadata] = useState(null);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -24,28 +26,70 @@ export default function CreateProposal() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    // Reset AI metadata if they change inputs
+    if (name === 'description' || name === 'successMetric') {
+      setAiMetadata(null);
+    }
+  };
+
+  const generateMetadata = async () => {
+    if (!formData.description || !formData.successMetric) {
+      toast.error('Please fill out summary and metric first');
+      return;
+    }
+    setIsGenerating(true);
+    try {
+      const res = await fetch('http://localhost:3001/api/generate-ticker', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          summary: formData.description,
+          metric: formData.successMetric
+        })
+      });
+      const data = await res.json();
+      setAiMetadata(data);
+      toast.success(`Generated Ticker Formatted: ${data.ticker}`);
+    } catch(err) {
+      console.error(err);
+      toast.error('Failed to generate AI ticker');
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!connected) return toast.error("Connect wallet first");
     
+    if (!aiMetadata) {
+      return toast.error("Please generate AI Metadata first");
+    }
+    
     setIsSubmitting(true);
     const id = toast.loading("Publishing proposal to Aptos via DIVE...");
 
+    // Helper to convert string to Uint8Array for vector<u8> generic arguments
+    const stringToUint8Array = (str) => {
+      const encoder = new TextEncoder();
+      return encoder.encode(str || "");
+    };
+
     try {
-      // Autocrat V2 Signature: description, success_metric, collateral_meta, window, collateral, sigma, payload, oracle, yield, rate
+      // Autocrat V2 Signature: description, success_metric, proposal_ticker, proposal_category, collateral_meta, window, collateral, sigma, payload, oracle, yield, rate
       const payload = buildPayload(`${MODULE.autocrat}::submit_proposal`, [
         formData.description.slice(0, 200),
         formData.successMetric.slice(0, 500),
-        import.meta.env.VITE_USDC_METADATA || "0x1", // Use configured USDC metadata
+        Array.from(stringToUint8Array(aiMetadata.ticker)), // Convert to regular array for wallet compatibility
+        Array.from(stringToUint8Array(aiMetadata.category)), 
+        import.meta.env.VITE_USDC_METADATA || USDC_METADATA, 
         formData.windowSeconds.toString(),
         (formData.initialCollateral * 1000000).toString(),
         formData.sigma.toString(),
-        [], // execution_payload
-        ORACLE_ADAPTER_ADDR, // AI Swarm Resolver
-        false, // is_yield_bearing
-        "1" // initial_exchange_rate 1:1
+        [], // empty execution_payload
+        ORACLE_ADAPTER_ADDR,
+        false, 
+        "1000000000000" 
       ]);
 
       const result = await signAndSubmitTransaction({
@@ -96,9 +140,41 @@ export default function CreateProposal() {
               name="successMetric"
               value={formData.successMetric}
               onChange={handleChange}
-              placeholder="e.g., Target metric > 5% annual yield achieved over 30 days."
+              placeholder="Specify a verifiable outcome. e.g., 'Target: Annual Yield, Value: >5%, Verification: 30-day average' or 'Feature X: Deployed on Mainnet by May 1st'"
               className="w-full h-32 bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:border-brand/50 outline-none transition-all resize-none"
             />
+          </div>
+
+          <div className="p-4 rounded-xl bg-brand/5 border border-brand/20 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <label className="text-[10px] font-bold text-brand uppercase tracking-widest flex items-center space-x-2">
+                  <Zap size={14} />
+                  <span>AI DIVE Metadata Generation</span>
+                </label>
+                <p className="text-[10px] text-gray-500 mt-1">Automatically standardizes Token Names & Indexing format.</p>
+              </div>
+              <button 
+                type="button" 
+                onClick={generateMetadata}
+                disabled={isGenerating}
+                className="px-4 py-2 bg-brand/20 text-brand text-xs font-bold rounded-lg hover:bg-brand/30 transition-colors disabled:opacity-50"
+              >
+                {isGenerating ? "Generating..." : "Generate Ticker"}
+              </button>
+            </div>
+            {aiMetadata && (
+              <div className="grid grid-cols-2 gap-4 mt-2 bg-black/40 p-3 rounded-lg border border-white/5">
+                <div>
+                  <span className="text-[9px] uppercase text-gray-500 font-bold block mb-1">Generated Ticker</span>
+                  <span className="text-white text-sm font-mono font-bold tracking-wider">{aiMetadata.ticker}</span>
+                </div>
+                <div>
+                  <span className="text-[9px] uppercase text-gray-500 font-bold block mb-1">Category</span>
+                  <span className="text-white text-sm font-semibold">{aiMetadata.category}</span>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -139,6 +215,8 @@ export default function CreateProposal() {
                 <span>Listing Fee: 10 mUSDC included</span>
               </div>
            </div>
+
+
 
            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">

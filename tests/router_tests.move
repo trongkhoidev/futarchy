@@ -60,7 +60,7 @@ module futarchy_addr::router_tests {
         autocrat::submit_proposal(
             admin,
             string::utf8(b"Router Test"),
-            string::utf8(b""),
+            string::utf8(b""), b"TICK", b"CAT",
             collateral_metadata,
             3600,
             1000 * 1000000,

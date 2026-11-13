@@ -4,7 +4,7 @@ version = "1.0.0"
 authors = []
 
 [addresses]
-futarchy_addr = "0x7f7c043cf75569a753122a89934b0ee835b2a24ad4dc5abd87219d5e20cd6090"
+futarchy_addr = "0x17b68c7217596bc6de48e147975ad887308c51bff9cd51165b29d0b9c503e569"
 switchboard = "0x4fc1809ffb3c5ada6b4e885d4dbdbeb70cbdd99cbc0c8485965d95c2eab90935"
 switchboard_adapter = "0x4fc1809ffb3c5ada6b4e885d4dbdbeb70cbdd99cbc0c8485965d95c2eab90935"
 amnis = "0xb8188ed9a1b56a11344aab853f708ead152484081c3b5ec081c38646500c42d7"

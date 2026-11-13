@@ -27,7 +27,7 @@ status: in-progress
 
 ### Phase 3: Security & Verification
 - [x] **Task 3.1**: Implement AIP-11 Script Hash validation in `executor.move`.
-- [ ] **Task 3.2**: Create `v2_safety_tests.move` covering disputed cancellations and execution failures.
+- [x] **Task 3.2**: Create `v2_safety_tests.move` covering disputed cancellations and execution failures.
 - [ ] **Task 3.3**: Final formal verification of `vault` and `autocrat` with Move Prover.
 
 ## Dependencies

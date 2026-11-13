@@ -23,7 +23,7 @@ module futarchy_addr::twap_tuning_tests {
         let dummy_meta = object::object_from_constructor_ref<Metadata>(dummy_ref);
         config::test_init(admin, dummy_meta); 
         autocrat::update_global_config(admin, 0, 3600, 500, signer::address_of(admin));
-        config::update_config(admin, signer::address_of(admin), 3600, 0, 86400);
+        config::update_config(admin, signer::address_of(admin), @0x1, 3600, 0, 86400);
         
         faucet::init_faucet(admin);
         let collateral_meta = faucet::get_collateral_metadata();
@@ -33,7 +33,7 @@ module futarchy_addr::twap_tuning_tests {
         autocrat::submit_proposal(
             user,
             string::utf8(b"Short Window"),
-            string::utf8(b""),
+            string::utf8(b""), b"TICK", b"CAT",
             collateral_meta,
             1800, 
             100 * 1000000,
@@ -56,7 +56,7 @@ module futarchy_addr::twap_tuning_tests {
         let dummy_meta = object::object_from_constructor_ref<Metadata>(dummy_ref);
         config::test_init(admin, dummy_meta); 
         autocrat::update_global_config(admin, 0, 3600, 500, signer::address_of(admin));
-        config::update_config(admin, signer::address_of(admin), 0, 0, 86400);
+        config::update_config(admin, signer::address_of(admin), @0x1, 0, 0, 86400);
         
         faucet::init_faucet(admin);
         let collateral_meta = faucet::get_collateral_metadata();
@@ -67,7 +67,7 @@ module futarchy_addr::twap_tuning_tests {
         autocrat::submit_proposal(
             user,
             string::utf8(b"Premium Test"),
-            string::utf8(b""),
+            string::utf8(b""), b"TICK", b"CAT",
             collateral_meta,
             3600, 
             100 * 1000000,
@@ -99,7 +99,7 @@ module futarchy_addr::twap_tuning_tests {
         autocrat::submit_proposal(
             user,
             string::utf8(b"Premium Success"),
-            string::utf8(b""),
+            string::utf8(b""), b"TICK", b"CAT",
             collateral_meta,
             3600, 
             100 * 1000000,

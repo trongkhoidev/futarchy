@@ -10,9 +10,9 @@ status: in-progress
 # Project Planning & Task Breakdown
 
 ## Milestones
-- [ ] **Milestone 1: Mathematical Integrity** — Precise calculation of exponential and logarithmic functions for consistent pricing.
-- [ ] **Milestone 2: Observability** — All major state transitions and trades emitted as events for historical indexing.
-- [ ] **Milestone 3: Guardrail Safety** — Formal verification of veto power and whitelisted execution successful.
+- [x] **Milestone 1: Mathematical Integrity** — Precise calculation of exponential and logarithmic functions for consistent pricing.
+- [x] **Milestone 2: Observability** — All major state transitions and trades emitted as events for historical indexing.
+- [x] **Milestone 3: Guardrail Safety** — Formal verification of veto power and whitelisted execution successful.
 
 ## Task Breakdown
 
@@ -27,8 +27,8 @@ status: in-progress
 - [x] **Task 2.4**: Emit `TradeEvent` in `market::swap`.
 
 ### Phase 3: Governance & Security Guardrails
-- [ ] **Task 3.1**: Implement aggregate veto signal per proposal (allow multiple delegates to reach the 33% threshold).
-- [ ] **Task 3.2**: Add `v2_safety_tests.move` coverage for `veto_proposal` and whitelisting failure in `execute_payload`.
+- [x] **Task 3.1**: Implement aggregate veto signal per proposal (allow multiple delegates to reach the 33% threshold).
+- [x] **Task 3.2**: Add `v2_safety_tests.move` coverage for `veto_proposal` and whitelisting failure in `execute_payload`.
 
 ## Dependencies
 - Must be completed before mainnet beta deployment.

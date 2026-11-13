@@ -1,4 +1,4 @@
-import { StatCard, GlassCard } from '../components/ui';
+import { StatCard, GlassCard, EmptyState } from '../components/ui';
 import { History, Wallet, ArrowUpRight, TrendingUp } from 'lucide-react';
 import { useUSDCBalance, usePosition } from '../hooks/useAptosBalance';
 import { useStore } from '../stores/useStore';
@@ -78,13 +78,15 @@ export default function Portfolio() {
               description="Trade on any proposal to see your conditional balances here." 
             />
           ) : (
-            proposals.map((proposal) => (
-              <ProposalPositionCard 
-                key={proposal.address} 
-                proposal={proposal} 
-                onRedeem={handleRedeem}
-              />
-            ))
+            <div className="space-y-6">
+              {proposals.map((proposal) => (
+                <ProposalPositionCard 
+                  key={proposal.address} 
+                  proposal={proposal} 
+                  onRedeem={handleRedeem}
+                />
+              ))}
+            </div>
           )}
         </div>
       </div>

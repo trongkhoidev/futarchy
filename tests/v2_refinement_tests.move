@@ -57,7 +57,7 @@ module futarchy_addr::v2_refinement_tests {
         autocrat::submit_proposal(
             user,
             string::utf8(b"Extended Test"),
-            string::utf8(b""),
+            string::utf8(b""), b"TICK", b"CAT",
             collateral_metadata,
             3600,
             1000 * 1000000,

@@ -33,7 +33,7 @@ module futarchy_addr::v2_economic_tests {
         let collateral_mint = fungible_asset::generate_mint_ref(constructor_ref);
         primary_fungible_store::deposit(signer::address_of(user), fungible_asset::mint(&collateral_mint, 10000 * 1000000));
 
-        autocrat::submit_proposal(user, string::utf8(b"Fee Test"), string::utf8(b""), collateral_metadata, 3600, 1000 * 1000000, 10000 * 1000000, std::vector::empty<u8>(), @0x1, false, 0);
+        autocrat::submit_proposal(user, string::utf8(b"Fee Test"), string::utf8(b""), b"TICK", b"CAT", collateral_metadata, 3600, 1000 * 1000000, 10000 * 1000000, std::vector::empty<u8>(), @0x1, false, 0);
         let prop_addr = object::create_object_address(&signer::address_of(user), b"Fee Test");
         let pass_market = autocrat::get_pass_market_addr(prop_addr);
         
